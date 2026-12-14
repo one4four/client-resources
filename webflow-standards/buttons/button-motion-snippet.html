@@ -1,0 +1,51 @@
+<!--
+  LIFT AND WIPE BUTTON MOTION (One4Four standard, first drawn for ADI, Dec 2026)
+  Paste into: Site Settings > Custom Code > Head code (one sitewide block, never per page).
+  Needs the client-side owner's approval of THIS snippet on each site before it goes in.
+  Mirror it to custom-code/ and the project's Custom Code Snippets page.
+
+  Why this is code and not native Webflow:
+  1. Parent hover to child: Webflow classes cannot grow .button_wipe when .button is hovered.
+  2. Cursor entry point: the wipe starts where the cursor enters; that needs mouseenter.
+  3. Exact curves: Webflow's easing menu has no linear() spring (the one small shudder) and no
+     cubic-bezier(.625,.05,0,1) wipe curve, so all button timing lives here, in one place.
+  4. Press keyframes and the reduced-motion rule: Webflow has no keyframes or media queries for these.
+  Everything else (colours, sizes, radius, the hover end state of lift plus shadow, the wipe circle's
+  rest state, the focus ring) is set natively on the classes and linked to variables.
+  Leave the transition fields on .button and .button_wipe empty in the Designer so the two don't fight.
+
+  Assumes a variable collection named "Button" so Webflow outputs --button--shadow and --button--lift.
+  If the site's published CSS names them differently, change the two names below to match.
+-->
+<style>
+.button{transition:transform 250ms cubic-bezier(.55,0,1,.45),box-shadow 250ms cubic-bezier(.55,0,1,.45)}
+.button:hover{transition-duration:370ms;transition-timing-function:linear(0,.05 12%,.22 30%,.55 50%,1 66%,1.07 76%,.98 88%,1)}
+.button .button_wipe{transition:transform 250ms cubic-bezier(.625,.05,0,1)}
+.button:hover .button_wipe{transform:translate(-50%,-50%) scale(1);transition-duration:370ms}
+.button:active{animation:button-press 250ms both}
+@keyframes button-press{
+0%{transform:translate(calc(var(--button--lift) * -1),calc(var(--button--lift) * -1));box-shadow:var(--button--lift) var(--button--lift) 0 0 var(--button--shadow);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+24%{transform:translate(calc(var(--button--lift) * -.25),calc(var(--button--lift) * -.25));box-shadow:calc(var(--button--lift) * .25) calc(var(--button--lift) * .25) 0 0 var(--button--shadow);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+64%,82%{transform:translate(calc(var(--button--lift) * -1.2),calc(var(--button--lift) * -1.2));box-shadow:calc(var(--button--lift) * 1.2) calc(var(--button--lift) * 1.2) 0 0 var(--button--shadow)}
+100%{transform:translate(calc(var(--button--lift) * -1),calc(var(--button--lift) * -1));box-shadow:var(--button--lift) var(--button--lift) 0 0 var(--button--shadow)}}
+@media (prefers-reduced-motion:reduce){.button,.button:hover,.button .button_wipe{transition:none}.button:active{animation:none}}
+</style>
+<script>
+/* Puts the wipe circle where the cursor enters. mouseenter only: binding mouseleave too broke the next hover. */
+(function () {
+  function pos(e) {
+    var b = e.target;
+    if (!b || !b.classList || !b.classList.contains('button')) return;
+    var w = b.querySelector('.button_wipe');
+    if (!w) return;
+    var r = b.getBoundingClientRect(),
+        x = ((e.clientX - r.left) / r.width) * 100,
+        y = ((e.clientY - r.top) / r.height) * 100,
+        cx = Math.abs(((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 50);
+    w.style.left = x.toFixed(1) + '%';
+    w.style.top = y.toFixed(1) + '%';
+    w.style.width = (115 + cx * 2).toFixed(1) + '%';
+  }
+  document.addEventListener('mouseenter', pos, true);
+})();
+</script>

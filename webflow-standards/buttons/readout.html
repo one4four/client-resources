@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift and wipe button readout</title>
+<meta name="claude:search" content="A portable, client-agnostic spec for a Webflow button that lifts up and left onto a solid shadow while a colour wipes in from the cursor. Live samples in two palettes, a role-to-variable mapping table, six variants, sizes, timing and easing, the sitewide code snippet with a Copy button, and a brief to paste into another project. Reads like a design handoff sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131417);--ink:light-dark(#16171b,#ecedf0);--sub:light-dark(#5b5f66,#a5a9b1);--line:light-dark(#e2e3e6,#2a2c31);--code:light-dark(#f4f4f6,#1c1e22);--acc:light-dark(#3049d9,#8fa0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Sora',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin:56px 0 14px}
+p,li{max-width:72ch}a{color:var(--acc)}
+code{font:13.5px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--code);padding:1px 5px;border-radius:4px}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--code);padding:14px 16px;border-radius:6px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{background:#f5f3eb;color:#16171b;padding:52px 0 44px}
+.top p{color:#44474d;font-size:17px}
+.seg{display:inline-flex;gap:4px;margin-top:22px;background:#fff;border-radius:6px;padding:4px}
+.seg button{font:500 14px 'Sora',sans-serif;border:0;background:none;color:#16171b;border-radius:4px;padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16171b;color:#fff}
+.seg button:focus-visible,.copy:focus-visible{outline:2px solid #3049d9;outline-offset:2px}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:20px}
+.pad{border-radius:6px;padding:28px 24px;display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.pad.light{background:var(--s-ground)}.pad.dark{background:var(--s-dark)}
+.pad small{flex-basis:100%;font-size:13px;color:#5b5f66}.pad.dark small{color:rgba(255,255,255,.7)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px}.toc a{text-decoration:none}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.flag{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:12px 0}
+.copy{font:500 14px 'Sora',sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:10px 14px;cursor:pointer;min-height:44px}
+.msg{color:var(--sub);font-size:14px;margin-left:8px}
+footer{margin:64px 0 40px;font-size:14px;color:var(--sub)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+
+/* Sample palettes. These stand in for a site's Brand Colors variables; only this block has hex. */
+.pal-adi{--r-primary:#4a65ff;--r-primary-dark:#2f45e0;--r-ink:#313131;--r-ink-dark:#1c1c1c;--r-base:#fff;--r-tint:#f0f1ff;--r-line:#c5c9cc;--r-surface-shade:#e4dfcf;--r-white-20:rgba(255,255,255,.2);--r-white-50:rgba(255,255,255,.5);--s-ground:#fff;--s-dark:#16171b}
+.pal-neutral{--r-primary:#c2410c;--r-primary-dark:#8f2f08;--r-ink:#262626;--r-ink-dark:#0f0f0f;--r-base:#fff;--r-tint:#fdeee6;--r-line:#d4d4d4;--r-surface-shade:#e5e5e5;--r-white-20:rgba(255,255,255,.2);--r-white-50:rgba(255,255,255,.5);--s-ground:#fafafa;--s-dark:#262626}
+
+/* Native part: what the Webflow classes carry */
+.button{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:.5em;padding:.6125em .8em;border:1px solid var(--button--border);border-radius:.25em;background:var(--button--fill);color:var(--button--label);font:500 1.125rem 'Sora',sans-serif;text-decoration:none;cursor:pointer;--button--lift:.25rem;--button--focus-ring:var(--r-primary)}
+.button:hover{color:var(--button--label);transform:translate(calc(var(--button--lift) * -1),calc(var(--button--lift) * -1));box-shadow:var(--button--lift) var(--button--lift) 0 0 var(--button--shadow)}
+.button_label{position:relative;z-index:1;font-size:.875em;line-height:1.25em}
+.button_chip{position:relative;z-index:1;flex:none;width:1em;height:1em;border-radius:.15em;background:var(--button--label);color:var(--button--chip-arrow,var(--button--fill));display:flex;align-items:center;justify-content:center}
+.button_chip svg{width:.7em;height:.7em}
+.button_wipe{position:absolute;z-index:0;top:50%;left:50%;width:115%;aspect-ratio:1/1;border-radius:50%;background:var(--button--wipe);pointer-events:none;transform:translate(-50%,-50%) scale(0)}
+.button:focus-visible{outline:2px solid var(--button--focus-ring);outline-offset:2px}
+.is-primary{--button--fill:var(--r-primary);--button--label:var(--r-base);--button--border:transparent;--button--wipe:var(--r-ink);--button--shadow:var(--r-ink-dark)}
+.is-ink{--button--fill:var(--r-ink);--button--label:var(--r-base);--button--border:transparent;--button--wipe:var(--r-primary);--button--shadow:var(--r-primary-dark)}
+.is-outline{--button--fill:transparent;--button--label:var(--r-ink);--button--border:var(--r-ink);--button--wipe:var(--r-tint);--button--shadow:var(--r-ink);--button--chip-arrow:var(--r-base)}
+.is-nav-white{--button--fill:var(--r-base);--button--label:var(--r-ink);--button--border:var(--r-line);--button--wipe:var(--r-tint);--button--shadow:var(--r-line)}
+.is-white{--button--fill:var(--r-base);--button--label:var(--r-ink);--button--border:transparent;--button--wipe:var(--r-tint);--button--shadow:var(--r-surface-shade);--button--focus-ring:var(--r-base)}
+.is-ghost{--button--fill:transparent;--button--label:var(--r-base);--button--border:var(--r-white-50);--button--wipe:var(--r-white-20);--button--shadow:var(--r-white-20);--button--focus-ring:var(--r-base)}
+.is-ghost .button_chip{background:var(--r-base);color:var(--r-ink)}
+
+/* Code part: the sitewide snippet, verbatim */
+
+.button{transition:transform 250ms cubic-bezier(.55,0,1,.45),box-shadow 250ms cubic-bezier(.55,0,1,.45)}
+.button:hover{transition-duration:370ms;transition-timing-function:linear(0,.05 12%,.22 30%,.55 50%,1 66%,1.07 76%,.98 88%,1)}
+.button .button_wipe{transition:transform 250ms cubic-bezier(.625,.05,0,1)}
+.button:hover .button_wipe{transform:translate(-50%,-50%) scale(1);transition-duration:370ms}
+.button:active{animation:button-press 250ms both}
+@keyframes button-press{
+0%{transform:translate(calc(var(--button--lift) * -1),calc(var(--button--lift) * -1));box-shadow:var(--button--lift) var(--button--lift) 0 0 var(--button--shadow);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+24%{transform:translate(calc(var(--button--lift) * -.25),calc(var(--button--lift) * -.25));box-shadow:calc(var(--button--lift) * .25) calc(var(--button--lift) * .25) 0 0 var(--button--shadow);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+64%,82%{transform:translate(calc(var(--button--lift) * -1.2),calc(var(--button--lift) * -1.2));box-shadow:calc(var(--button--lift) * 1.2) calc(var(--button--lift) * 1.2) 0 0 var(--button--shadow)}
+100%{transform:translate(calc(var(--button--lift) * -1),calc(var(--button--lift) * -1));box-shadow:var(--button--lift) var(--button--lift) 0 0 var(--button--shadow)}}
+@media (prefers-reduced-motion:reduce){.button,.button:hover,.button .button_wipe{transition:none}.button:active{animation:none}}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <h1>Lift and wipe button</h1>
+  <p>A portable spec for any Webflow site. The button lifts up and left onto a solid shadow while a colour wipes in from where the cursor enters. Hover in 370ms with one small shudder, out 250ms, press 60ms down and 190ms back. Colours are roles you map to each site's brand variables. Hover, press and tab through the samples.</p>
+  <div class="seg" role="group" aria-label="Sample palette"><button type="button" data-p="pal-adi" aria-pressed="true">ADI example</button><button type="button" data-p="pal-neutral" aria-pressed="false">Neutral demo</button></div>
+  <div class="stage pal-adi" id="stage"></div>
+ </div>
+</header>
+
+<main class="wrap" id="readout">
+ <nav class="toc scroll" aria-label="Sections"><a href="#status">Status</a><a href="#anatomy">Anatomy</a><a href="#size">Size</a><a href="#vars">Variables</a><a href="#roles">Roles</a><a href="#variants">Variants</a><a href="#states">Timing</a><a href="#split">Native vs code</a><a href="#code">Snippet</a><a href="#brief">Brief</a></nav>
+
+ <section id="status">
+  <h2>Status</h2>
+  <ul>
+   <li>Drawn for ADI in Dec 2026 on the SimpleSUB button base (same radius, padding and cursor-entry wipe; new lift, shadow and faster timing). Values here were read from the ADI Home prototype on Dec 14, 2026.</li>
+   <li>Not yet built in any Webflow site. ADI's build waits on the client's approval of the prototype.</li>
+   <li>Repo copy: <code>one4four/client-resources</code>, folder <code>webflow-standards/buttons/</code>.</li>
+  </ul>
+ </section>
+
+ <section id="anatomy">
+  <h2>Anatomy</h2>
+  <pre>a.button  (+ variant combo, e.g. is-primary)   Button component root, a real link
+  div.button_label    label text, z-index 1
+  div.button_chip     1em square arrow tile, z-index 1 (prop "Show arrow")
+    svg               arrow, stroke currentColor, from the site's approved icon set
+  div.button_wipe     the hover circle, z-index 0, pointer-events none, aria-hidden</pre>
+  <p>Component props: Variant, Label, Link, Show arrow, Visibility. Every CTA on the site is this component.</p>
+ </section>
+
+ <section id="size">
+  <h2>Size and shape</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+   <tr><td>Font size (root)</td><td>1.125rem; everything else is em, so this one value scales the button</td></tr>
+   <tr><td>Label</td><td>0.875em, weight 500, line height 1.25em, body font</td></tr>
+   <tr><td>Padding / gap</td><td>0.6125em 0.8em / 0.5em</td></tr>
+   <tr><td>Radius</td><td>0.25em (cards about 6px, small items 4px)</td></tr>
+   <tr><td>Border</td><td>1px solid, always present, transparent when unused</td></tr>
+   <tr><td>Chip</td><td>1em square, radius 0.15em, fill = Label, arrow = Chip Arrow (defaults to Fill), arrow 0.7em</td></tr>
+   <tr><td>Root</td><td>relative, overflow hidden, isolation isolate, inline-flex, align center</td></tr>
+   <tr><td>Wipe circle</td><td>absolute, top and left 50%, width 115%, aspect 1:1, radius 50%, translate(-50%,-50%) scale(0)</td></tr>
+   <tr><td>Lift</td><td>0.25rem</td></tr>
+  </tbody></table></div>
+ </section>
+
+ <section id="vars">
+  <h2>Button variables</h2>
+  <p>A collection named <b>Button</b> (Webflow outputs <code>--button--fill</code> and so on), one mode per variant. Every value links a Brand Colors variable. No hex.</p>
+  <p><code>Fill</code> resting background · <code>Label</code> text and chip · <code>Border</code> · <code>Wipe</code> hover colour · <code>Shadow</code> offset shadow · <code>Chip Arrow</code> · <code>Focus Ring</code> · <code>Lift</code> 0.25rem</p>
+ </section>
+
+ <section id="roles">
+  <h2>Roles to map per site</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Meaning</th><th>ADI example</th></tr></thead><tbody id="roles-b"></tbody></table></div>
+  <div class="flag">If a site lacks a role (often the two dark shades and the surface shade), get client approval, add it to Brand Colors, then link it.</div>
+ </section>
+
+ <section id="variants">
+  <h2>Variants</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Variant</th><th>Use on</th><th>Fill</th><th>Label</th><th>Border</th><th>Wipe</th><th>Shadow</th><th>Focus</th></tr></thead><tbody id="var-b"></tbody></table></div>
+  <p>Outline sets Chip Arrow to <code>{base}</code>. Ghost's chip is <code>{base}</code> with an <code>{ink}</code> arrow.</p>
+  <div class="flag"><b>Shadow rule.</b> On filled buttons the shadow is the darker shade of the colour the button turns on hover (its Wipe): Primary wipes to ink, so its shadow is ink-dark. On light buttons it matches the border or a shade of the ground. Buttons link Brand Colors directly, so they do not flip with the section's colour mode; pick the variant for the section.</div>
+ </section>
+
+ <section id="states">
+  <h2>States and timing</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>State</th><th>What happens</th><th>Timing</th></tr></thead><tbody>
+   <tr><td>Hover in</td><td>translate(-lift,-lift), box-shadow lift lift 0 0 Shadow; wipe grows from the cursor's entry point</td><td>370ms. Lift: <code>linear(0,.05 12%,.22 30%,.55 50%,1 66%,1.07 76%,.98 88%,1)</code>, overshoots 7% once and settles. Wipe: <code>cubic-bezier(.625,.05,0,1)</code></td></tr>
+   <tr><td>Hover out</td><td>back to rest; wipe shrinks at its last origin</td><td>250ms. Lift: <code>cubic-bezier(.55,0,1,.45)</code>. Wipe: same wipe curve</td></tr>
+   <tr><td>Pressed</td><td>dips to 25% of the lift, springs to 120%, settles at 100%</td><td>250ms keyframes: 60ms down, 190ms back</td></tr>
+   <tr><td>Keyboard focus</td><td>2px solid Focus Ring, 2px offset</td><td>instant</td></tr>
+   <tr><td>Reduced motion</td><td>no transitions or press animation; hover shows the end state at once</td><td></td></tr>
+  </tbody></table></div>
+  <p>Labels never move or change colour on their own. Every motion ends under 400ms.</p>
+ </section>
+
+ <section id="split">
+  <h2>Native vs code</h2>
+  <ul>
+   <li><b>Native, linked to variables:</b> every class, size, colour, border and radius; the hover state's transform and shadow; the wipe circle's rest state; the Focused (keyboard) outline.</li>
+   <li><b>Code, one sitewide Head block (about 3 KB):</b> the wipe on parent hover, the cursor entry point, the exact curves (Webflow's easing menu has neither), the press keyframes and the reduced-motion rule. Leave the transition fields on <code>.button</code> and <code>.button_wipe</code> empty in the Designer.</li>
+   <li>The snippet needs approval on each site before it goes in, then goes on that project's Custom Code Snippets page.</li>
+  </ul>
+ </section>
+
+ <section id="code">
+  <h2>Sitewide snippet</h2>
+  <p><button class="copy" type="button" data-copy="snip">Copy snippet</button><span class="msg" id="m-snip"></span></p>
+  <pre id="snip">&lt;!--
+  LIFT AND WIPE BUTTON MOTION (One4Four standard, first drawn for ADI, Dec 2026)
+  Paste into: Site Settings &gt; Custom Code &gt; Head code (one sitewide block, never per page).
+  Needs the client-side owner&#x27;s approval of THIS snippet on each site before it goes in.
+  Mirror it to custom-code/ and the project&#x27;s Custom Code Snippets page.
+
+  Why this is code and not native Webflow:
+  1. Parent hover to child: Webflow classes cannot grow .button_wipe when .button is hovered.
+  2. Cursor entry point: the wipe starts where the cursor enters; that needs mouseenter.
+  3. Exact curves: Webflow&#x27;s easing menu has no linear() spring (the one small shudder) and no
+     cubic-bezier(.625,.05,0,1) wipe curve, so all button timing lives here, in one place.
+  4. Press keyframes and the reduced-motion rule: Webflow has no keyframes or media queries for these.
+  Everything else (colours, sizes, radius, the hover end state of lift plus shadow, the wipe circle&#x27;s
+  rest state, the focus ring) is set natively on the classes and linked to variables.
+  Leave the transition fields on .button and .button_wipe empty in the Designer so the two don&#x27;t fight.
+
+  Assumes a variable collection named &quot;Button&quot; so Webflow outputs --button--shadow and --button--lift.
+  If the site&#x27;s published CSS names them differently, change the two names below to match.
+--&gt;
+&lt;style&gt;
+.button{transition:transform 250ms cubic-bezier(.55,0,1,.45),box-shadow 250ms cubic-bezier(.55,0,1,.45)}
+.button:hover{transition-duration:370ms;transition-timing-function:linear(0,.05 12%,.22 30%,.55 50%,1 66%,1.07 76%,.98 88%,1)}
+.button .button_wipe{transition:transform 250ms cubic-bezier(.625,.05,0,1)}
+.button:hover .button_wipe{transform:translate(-50%,-50%) scale(1);transition-duration:370ms}
+.button:active{animation:button-press 250ms both}
+@keyframes button-press{
+0%{transform:translate(calc(var(--button--lift) * -1),calc(var(--button--lift) * -1));box-shadow:var(--button--lift) var(--button--lift) 0 0 var(--button--shadow);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+24%{transform:translate(calc(var(--button--lift) * -.25),calc(var(--button--lift) * -.25));box-shadow:calc(var(--button--lift) * .25) calc(var(--button--lift) * .25) 0 0 var(--button--shadow);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+64%,82%{transform:translate(calc(var(--button--lift) * -1.2),calc(var(--button--lift) * -1.2));box-shadow:calc(var(--button--lift) * 1.2) calc(var(--button--lift) * 1.2) 0 0 var(--button--shadow)}
+100%{transform:translate(calc(var(--button--lift) * -1),calc(var(--button--lift) * -1));box-shadow:var(--button--lift) var(--button--lift) 0 0 var(--button--shadow)}}
+@media (prefers-reduced-motion:reduce){.button,.button:hover,.button .button_wipe{transition:none}.button:active{animation:none}}
+&lt;/style&gt;
+&lt;script&gt;
+/* Puts the wipe circle where the cursor enters. mouseenter only: binding mouseleave too broke the next hover. */
+(function () {
+  function pos(e) {
+    var b = e.target;
+    if (!b || !b.classList || !b.classList.contains(&#x27;button&#x27;)) return;
+    var w = b.querySelector(&#x27;.button_wipe&#x27;);
+    if (!w) return;
+    var r = b.getBoundingClientRect(),
+        x = ((e.clientX - r.left) / r.width) * 100,
+        y = ((e.clientY - r.top) / r.height) * 100,
+        cx = Math.abs(((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 50);
+    w.style.left = x.toFixed(1) + &#x27;%&#x27;;
+    w.style.top = y.toFixed(1) + &#x27;%&#x27;;
+    w.style.width = (115 + cx * 2).toFixed(1) + &#x27;%&#x27;;
+  }
+  document.addEventListener(&#x27;mouseenter&#x27;, pos, true);
+})();
+&lt;/script&gt;
+</pre>
+ </section>
+
+ <section id="brief">
+  <h2>Brief to paste to another coordinator</h2>
+  <p><button class="copy" type="button" data-copy="brieft">Copy brief</button><span class="msg" id="m-brieft"></span></p>
+  <pre id="brieft">Button style for this site: One4Four &quot;lift and wipe&quot; button.
+Spec and live samples: &lt;readout link&gt;. Code: one4four/client-resources, webflow-standards/buttons/.
+1. Build one Button component (props: Variant, Label, Link, Show arrow, Visibility) with classes button, button_label, button_chip, button_wipe and the six variants in the spec.
+2. Map the spec&#x27;s roles ({primary}, {primary-dark}, {ink}, {ink-dark}, {base}, {tint}, {line}, {surface-shade}, {white-20}, {white-50}) to this site&#x27;s Brand Colors variables. List the mapping for me before building. If a role has no variable, ask me before adding one. Never type a hex.
+3. Make a &quot;Button&quot; variable collection (Fill, Label, Border, Wipe, Shadow, Chip Arrow, Focus Ring, Lift 0.25rem) with one mode per variant.
+4. Sizes: font 1.125rem, label 0.875em / 1.25em, padding 0.6125em 0.8em, gap 0.5em, radius 0.25em, 1px border, chip 1em.
+5. Motion: hover in 370ms (spring with one small overshoot), out 250ms, press 60ms down and 190ms back, all under 400ms, reduced motion shows the end state. Use the snippet in the repo for the parts Webflow cannot do. Show me the snippet and get my approval before adding it to the site.
+6. After the build, read the classes back and diff them against the spec before calling it done.</pre>
+ </section>
+
+ <footer>One4Four, Dec 14, 2026. Read from the ADI Home prototype; nothing in Webflow was changed.</footer>
+</main>
+
+<script>
+{
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const b=(v,l,a)=>'<a href="#variants" class="button '+v+'"><span class="button_label">'+l+'</span>'+(a?'<span class="button_chip">'+arrow+'</span>':'')+'<span class="button_wipe" aria-hidden="true"></span></a>';
+const light=[['is-primary','Primary',1],['is-ink','Ink',1],['is-outline','Outline',1],['is-nav-white','Nav White',0]];
+const dark=[['is-white','White',1],['is-ghost','Ghost',0]];
+const st=document.getElementById('stage');
+st.innerHTML='<div class="pad light">'+light.map(x=>b(...x)).join('')+'<small>Light sections</small></div><div class="pad dark">'+dark.map(x=>b(...x)).join('')+'<small>Dark sections</small></div>';
+document.querySelectorAll('.seg button').forEach(x=>x.addEventListener('click',()=>{st.className='stage '+x.dataset.p;document.querySelectorAll('.seg button').forEach(y=>y.setAttribute('aria-pressed',y===x))}));
+const roles=[['{primary}','main brand colour','Brand Color / Blue'],['{primary-dark}','darker shade of primary','Blue Dark'],['{ink}','near-black text colour','Off Black'],['{ink-dark}','darker shade of ink','Off Black Dark'],['{base}','white','White'],['{tint}','very light tint of primary','Lt Blue'],['{line}','light grey border','Gray'],['{surface-shade}','shade of the page ground, for white buttons','White Shade Beige (White Shade Blue on blue grounds)'],['{white-20}, {white-50}','white at 20% and 50%','Primitives / Opacity / White 20, White 50']];
+document.getElementById('roles-b').innerHTML=roles.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i?c:'<code>'+c+'</code>')+'</td>').join('')+'</tr>').join('');
+const V=[['Primary','light, main CTA','{primary}','{base}','transparent','{ink}','{ink-dark}','{primary}'],['Ink','light, secondary','{ink}','{base}','transparent','{primary}','{primary-dark}','{primary}'],['Outline','light, tertiary','transparent','{ink}','{ink}','{tint}','{ink}','{primary}'],['Nav White','nav, compact','{base}','{ink}','{line}','{tint}','{line}','{primary}'],['White (on dark)','dark, main CTA','{base}','{ink}','transparent','{tint}','{surface-shade}','{base}'],['Ghost (on dark)','dark, secondary','transparent','{base}','{white-50}','{white-20}','{white-20}','{base}']];
+document.getElementById('var-b').innerHTML=V.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+document.querySelectorAll('[data-copy]').forEach(x=>x.addEventListener('click',async()=>{const id=x.dataset.copy,m=document.getElementById('m-'+id);try{await navigator.clipboard.writeText(document.getElementById(id).textContent);m.textContent='Copied.'}catch(e){m.textContent='Copy was blocked here. Select the text and copy it.'}}));
+}
+
+/* Puts the wipe circle where the cursor enters. mouseenter only: binding mouseleave too broke the next hover. */
+(function () {
+  function pos(e) {
+    var b = e.target;
+    if (!b || !b.classList || !b.classList.contains('button')) return;
+    var w = b.querySelector('.button_wipe');
+    if (!w) return;
+    var r = b.getBoundingClientRect(),
+        x = ((e.clientX - r.left) / r.width) * 100,
+        y = ((e.clientY - r.top) / r.height) * 100,
+        cx = Math.abs(((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 50);
+    w.style.left = x.toFixed(1) + '%';
+    w.style.top = y.toFixed(1) + '%';
+    w.style.width = (115 + cx * 2).toFixed(1) + '%';
+  }
+  document.addEventListener('mouseenter', pos, true);
+})();
+
+</script>
+</body>
+</html>
